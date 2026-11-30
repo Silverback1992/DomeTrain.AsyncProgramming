@@ -6,80 +6,80 @@ namespace ExecutionContextExample;
 
 public static class Program
 {
-	static readonly AsyncLocal<string> asyncLocalData = new();
+    static readonly AsyncLocal<string> asyncLocalData = new();
 
-	public static async Task Main()
-	{
-		Console.WriteLine("Main thread starts");
+    public static async Task Main()
+    {
+        Console.WriteLine("Main thread starts");
 
-		// Assign data controlled by ExecutionContext
-		CultureInfo.CurrentCulture = new CultureInfo("es-ES");
-		Thread.CurrentPrincipal = new ClaimsPrincipal();
-		asyncLocalData.Value = "Initial Value";
+        // Assign data controlled by ExecutionContext
+        CultureInfo.CurrentCulture = new CultureInfo("es-ES");
+        Thread.CurrentPrincipal = new ClaimsPrincipal();
+        asyncLocalData.Value = "Initial Value";
 
-		PrintThreadValues();
+        PrintThreadValues();
 
-		var mainThreadExecutionContext = ExecutionContext.Capture() ?? throw new InvalidOperationException("ExecutionContext only null when suppressed");
+        var mainThreadExecutionContext = ExecutionContext.Capture() ?? throw new InvalidOperationException("ExecutionContext only null when suppressed");
 
-		var thread = new Thread(() =>
-		{
-			CultureInfo.CurrentCulture = new CultureInfo("en-UK");
-			Thread.CurrentPrincipal = new DomeTrainPrinciple();
-			asyncLocalData.Value = "AsyncLocalData in Thread";
+        var thread = new Thread(() =>
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("en-UK");
+            Thread.CurrentPrincipal = new DomeTrainPrinciple();
+            asyncLocalData.Value = "AsyncLocalData in Thread";
 
-			Console.WriteLine("Background Thread after assigning values");
-			PrintThreadValues();
+            Console.WriteLine("Background Thread after assigning values");
+            PrintThreadValues();
 
-			ExecutionContext.Run(mainThreadExecutionContext, _ =>
-			{
-				Console.WriteLine("Same Background Thread, but using MainThread's ExecutionContext");
-				PrintThreadValues();
-			}, null);
-		});
+            ExecutionContext.Run(mainThreadExecutionContext, _ =>
+            {
+                Console.WriteLine("Same Background Thread, but using MainThread's ExecutionContext");
+                PrintThreadValues();
+            }, null);
+        });
 
-		// Execute Thread
-		thread.Start();
+        // Execute Thread
+        thread.Start();
 
-		// Wait for Thread to Complete
-		thread.Join();
+        // Wait for Thread to Complete
+        thread.Join();
 
-		// Print Main Thread values again
-		Console.WriteLine("Main Thread Values");
-		PrintThreadValues();
+        // Print Main Thread values again
+        Console.WriteLine("Main Thread Values");
+        PrintThreadValues();
 
-		await Task.Run(() =>
-		{
-			Console.WriteLine("Print Values from Task.Run()");
-			PrintThreadValues();
-		});
+        await Task.Run(() =>
+        {
+            Console.WriteLine("Print Values from Task.Run()");
+            PrintThreadValues();
+        });
 
-		// Prevent async/await from automatically flowing the ExecutionContext
-		ExecutionContext.SuppressFlow();
+        // Prevent async/await from automatically flowing the ExecutionContext
+        ExecutionContext.SuppressFlow();
 
-		await Task.Run(() =>
-		{
-			Console.WriteLine("Print Values from Task.Run() With Execution Context Suppressed");
-			PrintThreadValues();
-		});
-	}
+        await Task.Run(() =>
+        {
+            Console.WriteLine("Print Values from Task.Run() With Execution Context Suppressed");
+            PrintThreadValues();
+        });
+    }
 
-	static void PrintThreadValues()
-	{
-		Console.WriteLine($"Thread ID: {Environment.CurrentManagedThreadId}");
-		Console.WriteLine($"Culture: {CultureInfo.CurrentCulture.DisplayName}");
-		Console.WriteLine($"Principal: {Thread.CurrentPrincipal?.GetType()}");
-		Console.WriteLine($"AsyncLocalData: {asyncLocalData.Value}");
+    static void PrintThreadValues()
+    {
+        Console.WriteLine($"Thread ID: {Environment.CurrentManagedThreadId}");
+        Console.WriteLine($"Culture: {CultureInfo.CurrentCulture.DisplayName}");
+        Console.WriteLine($"Principal: {Thread.CurrentPrincipal?.GetType()}");
+        Console.WriteLine($"AsyncLocalData: {asyncLocalData.Value}");
 
-		Console.WriteLine();
-	}
+        Console.WriteLine();
+    }
 }
 
 sealed class DomeTrainPrinciple() : GenericPrincipal(new DomeTrainIdentity(), null)
 {
-	sealed class DomeTrainIdentity : IIdentity
-	{
-		public string? AuthenticationType { get; } = "Fake";
-		public bool IsAuthenticated { get; } = true;
-		public string? Name { get; } = nameof(DomeTrainIdentity);
-	}
+    sealed class DomeTrainIdentity : IIdentity
+    {
+        public string? AuthenticationType { get; } = "Fake";
+        public bool IsAuthenticated { get; } = true;
+        public string? Name { get; } = nameof(DomeTrainIdentity);
+    }
 }
