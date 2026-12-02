@@ -1,7 +1,7 @@
 ﻿static class Program
 {
     // Apply ThreadStatic attribute to make this variable thread-local.
-
+    [ThreadStatic]
     static int threadSpecificValue;
 
     static void Main(string[] args)
