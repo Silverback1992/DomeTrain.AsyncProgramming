@@ -20,7 +20,7 @@ public abstract class Food
     }
 }
 
-public class Turkey() : Food(TimeSpan.FromSeconds(5));
+public class Turkey() : Food(TimeSpan.FromSeconds(3));
 public class MashedPotatoes() : Food(TimeSpan.FromSeconds(2));
-public class Gravy() : Food(TimeSpan.FromSeconds(1));
+public class Gravy() : Food(TimeSpan.FromSeconds(3));
 public class Stuffing() : Food(TimeSpan.FromSeconds(2));
