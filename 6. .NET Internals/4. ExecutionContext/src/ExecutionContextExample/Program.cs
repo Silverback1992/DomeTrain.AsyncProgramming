@@ -46,7 +46,7 @@ public static class Program
         // Print Main Thread values again
         Console.WriteLine("Main Thread Values");
         PrintThreadValues();
-
+        
         await Task.Run(() =>
         {
             Console.WriteLine("Print Values from Task.Run()");
